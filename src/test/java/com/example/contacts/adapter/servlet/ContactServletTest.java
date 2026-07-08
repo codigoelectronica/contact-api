@@ -7,6 +7,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.never;
 
+import java.io.BufferedReader;
+import java.io.StringReader;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 
@@ -78,5 +80,28 @@ public class ContactServletTest {
 
         verify(response).setStatus(HttpServletResponse.SC_NOT_FOUND);
         verify(response, never()).getWriter();
+    }
+
+    @Test
+    public void doPostWithValidJsonCreatesContactAndReturnsCreated() throws Exception {
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        StringWriter responseBody = new StringWriter();
+
+        String requestBody = "{\"id\":10,\"name\":\"Laura\",\"email\":\"laura@email.com\",\"phone\":\"3004444444\"}";
+
+        when(request.getReader()).thenReturn(new BufferedReader(new StringReader(requestBody)));
+        when(response.getWriter()).thenReturn(new PrintWriter(responseBody));
+
+        servlet.doPost(request, response);
+
+        verify(response).setStatus(HttpServletResponse.SC_CREATED);
+        verify(response).setContentType("application/json");
+
+        Contact created = objectMapper.readValue(responseBody.toString(), Contact.class);
+        assertEquals(Long.valueOf(10L), created.getId());
+        assertEquals("Laura", created.getName());
+        assertEquals("laura@email.com", created.getEmail());
+        assertEquals("3004444444", created.getPhone());
     }
 }

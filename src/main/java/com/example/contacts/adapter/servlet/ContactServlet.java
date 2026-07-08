@@ -81,6 +81,32 @@ public class ContactServlet extends HttpServlet {
     }
 
     @Override
+    protected void doPost(HttpServletRequest request,
+            HttpServletResponse response)
+            throws IOException {
+
+        try {
+            Contact contact = objectMapper.readValue(
+                    request.getReader(),
+                    Contact.class);
+
+            Contact created = contactService.create(contact);
+
+            response.setStatus(HttpServletResponse.SC_CREATED);
+
+            response.setContentType("application/json");
+
+            objectMapper.writeValue(
+                    response.getWriter(),
+                    created);
+        } catch (JsonProcessingException e) {
+            response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "JSON inválido");
+        }
+    }
+
+    @Override
     public void destroy() {
         System.out.println("ContactServlet destruido");
     }
