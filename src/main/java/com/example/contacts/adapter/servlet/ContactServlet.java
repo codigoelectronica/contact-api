@@ -107,6 +107,75 @@ public class ContactServlet extends HttpServlet {
     }
 
     @Override
+    protected void doPut(HttpServletRequest request,
+            HttpServletResponse response)
+            throws IOException {
+
+        String path = request.getPathInfo();
+
+        if (path == null || path.equals("/")) {
+
+            response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "Debe indicar un ID.");
+
+            return;
+        }
+
+        Long id;
+
+        try {
+
+            id = Long.parseLong(path.substring(1));
+
+        } catch (NumberFormatException e) {
+
+            response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "ID inválido");
+
+            return;
+        }
+
+        Contact contact;
+
+        try {
+
+            contact = objectMapper.readValue(
+                    request.getReader(),
+                    Contact.class);
+
+        } catch (Exception e) {
+
+            response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "JSON inválido");
+
+            return;
+        }
+
+        contact.setId(id);
+
+        Contact updated = contactService.update(contact);
+
+        if (updated == null) {
+
+            response.sendError(
+                    HttpServletResponse.SC_NOT_FOUND,
+                    "Contacto no encontrado");
+
+            return;
+        }
+
+        response.setContentType("application/json");
+
+        objectMapper.writeValue(
+                response.getWriter(),
+                updated.getId());
+
+    }
+
+    @Override
     public void destroy() {
         System.out.println("ContactServlet destruido");
     }

@@ -104,4 +104,24 @@ public class ContactServletTest {
         assertEquals("laura@email.com", created.getEmail());
         assertEquals("3004444444", created.getPhone());
     }
+
+    @Test
+    public void doPutWithValidPathAndJsonUpdatesContactAndReturnsId() throws Exception {
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+        StringWriter responseBody = new StringWriter();
+
+        String requestBody = "{\"id\":999,\"name\":\"Ana Actualizada\",\"email\":\"ana.actualizada@email.com\",\"phone\":\"3010000000\"}";
+
+        when(request.getPathInfo()).thenReturn("/2");
+        when(request.getReader()).thenReturn(new BufferedReader(new StringReader(requestBody)));
+        when(response.getWriter()).thenReturn(new PrintWriter(responseBody));
+
+        servlet.doPut(request, response);
+
+        verify(response).setContentType("application/json");
+
+        Long updatedId = objectMapper.readValue(responseBody.toString(), Long.class);
+        assertEquals(Long.valueOf(2L), updatedId);
+    }
 }
