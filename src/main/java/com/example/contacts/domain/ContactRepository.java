@@ -13,6 +13,6 @@ public interface ContactRepository {
 
     Contact update(Contact contact);
 
-    void delete(Long id);
+    boolean delete(Long id);
 
 }

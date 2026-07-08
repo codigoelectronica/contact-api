@@ -34,7 +34,7 @@ public class InMemoryContactRepository implements ContactRepository {
     }
 
     @Override
-    public void delete(Long id) {
-        contacts.removeIf(contact -> contact.getId().equals(id));
+    public boolean delete(Long id) {
+        return contacts.removeIf(contact -> contact.getId().equals(id));
     }
 }

@@ -124,4 +124,16 @@ public class ContactServletTest {
         Long updatedId = objectMapper.readValue(responseBody.toString(), Long.class);
         assertEquals(Long.valueOf(2L), updatedId);
     }
+
+    @Test
+    public void doDeleteWithExistingIdReturnsNoContent() throws Exception {
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        HttpServletResponse response = mock(HttpServletResponse.class);
+
+        when(request.getPathInfo()).thenReturn("/3");
+
+        servlet.doDelete(request, response);
+
+        verify(response).setStatus(HttpServletResponse.SC_NO_CONTENT);
+    }
 }

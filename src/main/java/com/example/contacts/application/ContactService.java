@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 public class ContactService {
-    
+
     private final ContactRepository repository;
 
     public ContactService(ContactRepository repository) {
@@ -30,7 +30,7 @@ public class ContactService {
         return repository.update(contact);
     }
 
-    public void delete(Long id) {
-        repository.delete(id);
+    public boolean delete(Long id) {
+        return repository.delete(id);
     }
 }

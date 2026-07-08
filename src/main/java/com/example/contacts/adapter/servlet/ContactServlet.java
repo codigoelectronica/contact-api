@@ -176,6 +176,54 @@ public class ContactServlet extends HttpServlet {
     }
 
     @Override
+    protected void doDelete(HttpServletRequest request,
+            HttpServletResponse response)
+            throws IOException {
+
+        Long id = this.getId(request);
+
+        if (id == null) {
+
+            response.sendError(
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "ID inválido");
+
+            return;
+        }
+
+        boolean deleted = contactService.delete(id);
+
+        if (!deleted) {
+
+            response.sendError(
+                    HttpServletResponse.SC_NOT_FOUND,
+                    "Contacto no encontrado");
+
+            return;
+
+        }
+
+        response.setStatus(HttpServletResponse.SC_NO_CONTENT);
+
+    }
+
+    private Long getId(HttpServletRequest request) {
+
+        String path = request.getPathInfo();
+
+        if (path == null || path.equals("/")) {
+            return null;
+        }
+
+        try {
+            return Long.parseLong(path.substring(1));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+
+    }
+
+    @Override
     public void destroy() {
         System.out.println("ContactServlet destruido");
     }
