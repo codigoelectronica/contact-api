@@ -2,10 +2,12 @@ package com.example.contacts.adapter.servlet;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 import com.example.contacts.application.ContactService;
 import com.example.contacts.domain.Contact;
 import com.example.contacts.infrastructure.repository.InMemoryContactRepository;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.servlet.ServletException;
@@ -55,9 +57,26 @@ public class ContactServlet extends HttpServlet {
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
 
-        List<Contact> contacts = contactService.findAll();
+        String path = request.getPathInfo();
 
-        objectMapper.writeValue(response.getWriter(), contacts);
+        if (path == null || path.equals("/")) {
+
+            List<Contact> contacts = contactService.findAll();
+            objectMapper.writeValue(response.getWriter(), contacts);
+
+            return;
+        }
+
+        Long id = Long.valueOf(path.substring(1));
+        Optional<Contact> contact = contactService.findById(id);
+        if (contact.isPresent()) {
+
+            objectMapper.writeValue(
+                    response.getWriter(),
+                    contact.get());
+        } else {
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+        }
 
     }
 
